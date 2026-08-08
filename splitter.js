@@ -62,7 +62,7 @@ var splitMe = {
             splitMe.currentElement = null;
         }
     },
-    move:function(event){
+    mouseMove:function(event){
         if(splitMe.currentElement){
 
             var v = splitMe.currentElement.vertical;
@@ -78,6 +78,27 @@ var splitMe = {
             return false;
         }
 
+    },
+    touchMove:function(event){
+        if(splitMe.currentElement){
+
+            var v = splitMe.currentElement.vertical;
+
+            var splitterSize = v
+                ? splitMe.currentElement.splitter.offsetWidth
+                : splitMe.currentElement.splitter.offsetHeight;
+            var elementSize = v
+                ? splitMe.currentElement.clientWidth
+                : splitMe.currentElement.clientHeight;
+            var newPos = (v ? event.targetTouches[0].pageX : event.targetTouches[0].pageY) - splitMe.currentElement.getBoundingClientRect()[v?'left':'top'] - splitterSize / 2;
+
+            splitMe.currentElement.percent = (newPos<0?0:(newPos>elementSize-splitterSize?elementSize-splitterSize:newPos))/elementSize * 100;
+            splitMe.update(splitMe.currentElement);
+
+            if(event)
+                event.preventDefault();
+            return false;
+        }
     },
     update : function(element){
         var es = element.vertical?element.clientWidth:element.clientHeight;
@@ -140,8 +161,11 @@ var splitMe = {
 
         })
 
-        addEvent(document,'mousemove',splitMe.move);
-        addEvent(document,'mouseup',splitMe.up);
+        addEvent(document, 'mousemove', splitMe.mouseMove);
+        addEvent(document, 'touchmove', splitMe.touchMove);
+
+        addEvent(document, 'mouseup', splitMe.up);
+        addEvent(document, 'touchend', splitMe.up);
 
         addEvent(window,'resize',function(){
             setTimeout(function(){
